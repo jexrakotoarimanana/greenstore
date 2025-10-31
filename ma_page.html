@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GreenStore — Bouteille Eco</title>
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ========== THEME TOKENS ========== */
+    :root{
+      --radius:16px; --shadow:0 10px 30px rgba(0,0,0,.15);
+      --line:rgba(0,0,0,.08);
+      --dur:.9s; --dur-slow:18s; --ease:cubic-bezier(.2,.8,.2,1);
+    }
+    /* Clair */
+    :root[data-theme="light"]{
+      --bg1:#ecfdf5; --bg2:#ffffff;
+      --text:#0b2b1f; --muted:#5b776f;
+      --accent:#10b981; --accent-2:#059669;
+      --card:#ffffff; --line:rgba(0,0,0,.08);
+      --brand-ink:#07130c; --brand-ink-2:#0a2418;
+    }
+    /* Foncé */
+    :root[data-theme="dark"]{
+      --bg1:#0b0f0e; --bg2:#0d1513;
+      --text:#e7fff3; --muted:#9bb2a8;
+      --accent:#22c55e; --accent-2:#16a34a;
+      --card:#0f1715; --line:rgba(255,255,255,.12);
+      --brand-ink:#05120b; --brand-ink-2:#0b2416;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0; font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text); line-height:1.6;
+      background:
+        radial-gradient(110% 120% at 0% 0%, color-mix(in oklab, var(--accent) 18%, transparent) 0%, transparent 40%),
+        radial-gradient(110% 120% at 100% 0%, color-mix(in oklab, var(--accent) 10%, transparent) 0%, transparent 40%),
+        linear-gradient(180deg,var(--bg1),var(--bg2));
+      background-size:120% 120%,120% 120%,100% 100%;
+      animation:bgShift var(--dur-slow) linear infinite alternate;
+    }
+    @keyframes bgShift{0%{background-position:0% 0%,100% 0%,0% 0%}100%{background-position:10% 5%,90% 10%,0% 0%}}
+
+    /* NAV */
+    nav{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background:color-mix(in oklab, var(--card) 70%, transparent);
+      border-bottom:1px solid var(--line);
+      transition:box-shadow .25s var(--ease), background .25s var(--ease);
+    }
+    nav.scrolled{ box-shadow:0 8px 20px rgba(0,0,0,.2); }
+    .bar{ max-width:1100px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand{ font-weight:700; color:var(--accent); text-decoration:none; }
+    .right{ display:flex; gap:10px; align-items:center; }
+
+    .btn, .cart-btn{
+      display:inline-flex; align-items:center; gap:8px;
+      background:var(--accent); color:var(--brand-ink); border:none; border-radius:12px;
+      padding:10px 14px; font-weight:700; cursor:pointer; box-shadow:0 10px 22px color-mix(in oklab, var(--accent) 30%, transparent);
+      transition: transform .12s var(--ease), box-shadow .25s var(--ease);
+      position:relative; overflow:hidden; text-decoration:none;
+    }
+    .btn:hover, .cart-btn:hover{ transform:translateY(-2px) }
+    .btn::after, .cart-btn::after{
+      content:""; position:absolute; inset:0; pointer-events:none;
+      background:linear-gradient(120deg, transparent 0%, rgba(255,255,255,.35) 20%, transparent 40% 100%);
+      transform:translateX(-120%); transition:none;
+    }
+    .btn:hover::after, .cart-btn:hover::after{ animation:shine .75s ease }
+    @keyframes shine{ from{transform:translateX(-120%)} to{transform:translateX(120%)} }
+    .cart-count{
+      background:var(--brand-ink); color:color-mix(in oklab, var(--accent) 80%, white);
+      border-radius:999px; padding:2px 8px; font-size:12px; font-weight:800;
+    }
+
+    /* SELECTEUR DE THEME */
+    .theme-select{
+      appearance:none;
+      padding:10px 14px; border-radius:12px; border:1px solid var(--line);
+      background:color-mix(in oklab, var(--card) 85%, #fff); color:var(--text);
+      font-weight:700; cursor:pointer;
+    }
+
+    /* LAYOUT + CARDS */
+    .container{ max-width:1100px; margin:24px auto; padding:0 20px 56px; }
+    .grid{ display:grid; grid-template-columns:1fr; gap:20px; }
+    @media(min-width:900px){ .grid{ grid-template-columns:1.2fr .8fr; align-items:start; } }
+
+    .card{
+      background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+      padding:22px; border:1px solid var(--line);
+      opacity:.001; transform:translateY(14px) scale(.995);
+    }
+    .in{ animation:popIn var(--dur) var(--ease) forwards; }
+    @keyframes popIn{ from{opacity:.001; transform:translateY(14px) scale(.995)} to{opacity:1; transform:translateY(0) scale(1)} }
+
+    h1{ margin:0 0 6px; font-size:clamp(26px,4vw,40px); }
+    .lead{ margin:0; color:var(--muted); }
+
+    /* Galerie */
+    .gallery{ display:grid; grid-template-columns:1fr; gap:12px; }
+    .main-image{
+      position:relative; border-radius:18px; overflow:hidden; background:color-mix(in oklab, var(--card) 70%, #fff);
+      box-shadow: var(--shadow); aspect-ratio: 4 / 3; display:grid; place-items:center; cursor:zoom-in; border:1px solid var(--line);
+    }
+    .main-image img{ width:100%; height:100%; object-fit:cover; display:block; transition: transform .35s var(--ease); }
+    .main-image:hover img{ transform: scale(1.02); }
+    .thumbs{ display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; }
+    .thumb{
+      border-radius:12px; overflow:hidden; background:color-mix(in oklab, var(--card) 70%, #fff); cursor:pointer; position:relative;
+      aspect-ratio: 1 / 1; border:2px solid transparent;
+      transition: border-color .2s var(--ease), transform .12s var(--ease);
+    }
+    .thumb:hover{ transform: translateY(-2px); }
+    .thumb.active{ border-color: var(--accent); }
+    .thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+    /* Prix & contrôles */
+    .price{ display:flex; align-items:baseline; gap:12px; margin:10px 0 14px; }
+    .price .now{ font-size:28px; font-weight:800; color:color-mix(in oklab, var(--accent) 70%, var(--text)); }
+    .price .was{ color:var(--muted); text-decoration:line-through; }
+
+    .row{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    label{ font-weight:600; font-size:14px; color:var(--muted); }
+    select, input[type="number"]{
+      padding:10px 12px; border-radius:10px; border:1px solid var(--line);
+      background:color-mix(in oklab, var(--card) 75%, #fff); color:var(--text); font:inherit; min-width:120px;
+    }
+    input[type="number"]{ width:110px; }
+    select:focus, input:focus{ outline:2px solid color-mix(in oklab, var(--accent) 45%, transparent); outline-offset:2px; }
+
+    .bullet{ display:grid; gap:8px; margin:10px 0 0; grid-template-columns: 20px 1fr; align-items:start; color:var(--text); }
+    .dot{ width:12px; height:12px; border-radius:999px; background:var(--accent); margin-top:6px; }
+
+    /* Drawer Panier */
+    .drawer{
+      position:fixed; top:0; right:0; height:100%; width:min(420px, 92vw);
+      background:var(--card); color:var(--text);
+      box-shadow:-12px 0 30px rgba(0,0,0,.4);
+      transform:translateX(105%); transition:transform .35s var(--ease);
+      z-index:50; display:flex; flex-direction:column; border-left:1px solid var(--line);
+    }
+    .drawer.open{ transform:translateX(0) }
+    .drawer header{
+      padding:14px 14px; border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    .close-x{
+      width:36px; height:36px; border:none; border-radius:10px; cursor:pointer;
+      background:color-mix(in oklab, var(--card) 85%, #fff); color:var(--text); font-size:20px; line-height:1;
+      display:grid; place-items:center; transition:transform .12s var(--ease), background .2s var(--ease);
+      border:1px solid var(--line);
+    }
+    .close-x:hover{ transform:translateY(-1px); }
+
+    .drawer .content{ padding:16px 18px; overflow:auto; flex:1; }
+    .summary{
+      background:color-mix(in oklab, var(--card) 75%, #fff); border:1px solid color-mix(in oklab, var(--accent) 35%, var(--line));
+      border-radius:12px; padding:12px; display:grid; gap:6px;
+    }
+    .line{ display:flex; justify-content:space-between; }
+    .total{ font-weight:800; font-size:18px; color:color-mix(in oklab, var(--accent) 70%, var(--text)); }
+
+    .coupon{ display:flex; gap:8px; margin:10px 0 6px; }
+    .coupon input{
+      flex:1; padding:10px 12px; border-radius:10px; border:1px solid var(--line);
+      background:color-mix(in oklab, var(--card) 75%, #fff); color:var(--text);
+    }
+
+    footer{ text-align:center; color:var(--muted); padding:34px 20px 60px; opacity:.001; transform:translateY(10px); animation:fadeUp var(--dur) var(--ease) .35s forwards; }
+    @keyframes fadeUp{ to{ opacity:1; transform:translateY(0) } }
+
+    hr{ border:none; border-top:1px solid var(--line); }
+    .reveal{ opacity:.001; transform:translateY(14px) scale(.995); }
+  </style>
+</head>
+<body>
+  <nav id="nav">
+    <div class="bar">
+      <a class="brand" href="#">GreenStore</a>
+      <div class="right">
+        <!-- Sélecteur de thème -->
+        <select id="themeSelect" class="theme-select" aria-label="Choisir le thème">
+          <option value="auto">Auto (système)</option>
+          <option value="light">Clair</option>
+          <option value="dark">Foncé</option>
+        </select>
+
+        <button class="cart-btn" id="openCart" type="button" aria-haspopup="dialog" aria-controls="cartDrawer">
+          Panier <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="card in">
+      <h1>Bouteille Eco — Acier Inox</h1>
+      <p class="lead">Hydratation durable, étanche et sans BPA. Garde au froid 24 h / au chaud 12 h.</p>
+    </section>
+
+    <section class="grid">
+      <!-- Galerie -->
+      <div class="card reveal">
+        <div class="gallery">
+          <div class="main-image" id="mainImage" title="Cliquer pour agrandir (lightbox)">
+            <img id="mainImgEl" src="" alt="Bouteille Eco — visuel principal" loading="eager" decoding="async">
+          </div>
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+
+        <div style="margin-top:14px">
+          <div class="bullet"><div class="dot"></div><div>Isolation double paroi + bouchon anti-fuite.</div></div>
+          <div class="bullet"><div class="dot"></div><div>Acier 18/8 alimentaire, sans goût ni odeur.</div></div>
+          <div class="bullet"><div class="dot"></div><div>Finition anti-rayure, compatible porte-gobelet.</div></div>
+        </div>
+      </div>
+
+      <!-- Achat -->
+      <aside class="card reveal" aria-label="Achat">
+        <div class="price">
+          <div class="now" id="priceNow" data-price="24.00">$24.00</div>
+          <div class="was" id="priceWas">$29.00</div>
+          <span class="muted small">Taxes estimées au panier</span>
+        </div>
+
+        <div class="row" style="margin:8px 0 4px">
+          <label for="color">Couleur</label>
+          <select id="color">
+            <option value="vert-sauge">Vert sauge</option>
+            <option value="noir-mat">Noir mat</option>
+            <option value="blanc-perle">Blanc perle</option>
+          </select>
+
+          <label for="size">Capacité</label>
+          <select id="size">
+            <option value="1L" selected>1 L</option>
+            <option value="750ml">750 mL</option>
+            <option value="500ml">500 mL</option>
+          </select>
+        </div>
+
+        <div class="row" style="margin:8px 0 16px">
+          <label for="qty">Quantité</label>
+          <input id="qty" type="number" min="1" value="1" />
+        </div>
+
+        <div class="row" style="gap:10px">
+          <button class="btn" id="addToCart" type="button">Ajouter au panier</button>
+          <a class="btn" href="#details">Détails</a>
+        </div>
+
+        <hr style="margin:18px 0">
+        <div id="details">
+          <strong>Livraison & retours</strong>
+          <p class="small muted" style="margin:6px 0 0">Expédition sous 24–48 h. Retours sous 30 jours si l’article est inutilisé.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card reveal">
+      <h2>Avis clients</h2>
+      <p class="muted small">4.7/5 — “Excellente bouteille, garde vraiment l’eau froide toute la journée.”</p>
+      <ul style="margin:8px 0 0; padding-left:1.1rem">
+        <li><strong>Julie</strong> — “Solide, look de fou ✨”</li>
+        <li><strong>Amine</strong> — “Aucune fuite dans mon sac. Je recommande.”</li>
+        <li><strong>Élise</strong> — “Le prix est top pour la qualité.”</li>
+      </ul>
+    </section>
+
+    <section class="card reveal">
+      <h2>FAQ</h2>
+      <p><strong>Lave-vaisselle ?</strong> Bouteille : lavage à la main recommandé. Bouchon : à la main.</p>
+      <p><strong>Matériaux ?</strong> Acier inox 18/8, joint silicone sans BPA.</p>
+      <p><strong>Odeurs/goûts ?</strong> Aucun transfert d’odeur si bien nettoyée après boissons sucrées.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© <span id="year"></span> GreenStore — Tous droits réservés</p>
+  </footer>
+
+  <!-- Panier -->
+  <aside class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Panier">
+    <header>
+      <strong>Votre panier</strong>
+      <button class="close-x" id="closeCart" type="button" aria-label="Fermer">×</button>
+    </header>
+    <div class="content">
+      <div id="cartItems" class="small muted">Votre panier est vide.</div>
+
+      <div style="margin:14px 0">
+        <div class="coupon">
+          <input id="coupon" placeholder="Code promo (ex: ECO10)" />
+          <button class="btn" id="applyCoupon" type="button" style="white-space:nowrap">Appliquer</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label for="province">Province</label>
+          <select id="province">
+            <option value="QC">QC (14.975%)</option>
+            <option value="ON">ON (13%)</option>
+            <option value="NB" selected>NB (15%)</option>
+            <option value="BC">BC (12%)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="summary" style="margin-top:8px">
+        <div class="line"><span>Sous-total</span><strong id="sumSubtotal">$0.00</strong></div>
+        <div class="line"><span>Remise</span><strong id="sumDiscount">-$0.00</strong></div>
+        <div class="line"><span>Taxes estimées</span><strong id="sumTax">$0.00</strong></div>
+        <div class="line total"><span>Total</span><strong id="sumTotal">$0.00</strong></div>
+        <div class="small muted">Les taxes et frais peuvent varier au paiement.</div>
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+        <a id="checkout" class="btn" href="mailto:orders@greenstore.example?subject=Commande%20Bouteille%20Eco&body=Bonjour%2C%20je%20souhaite%20commander..." >
+          Commander par courriel
+        </a>
+        <button class="btn" type="button" onclick="alert('Intégrez ici votre vrai checkout (Stripe, PayPal, etc.).');">
+          Payer maintenant (demo)
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Lightbox -->
+  <dialog id="lightbox"><img class="lightbox-img" id="lightboxImg" alt=""></dialog>
+
+  <script>
+    // ===== Prix par taille =====
+    const PRICE_MAP = {
+      '1L':   { now: 24.00, was: 29.00 },
+      '750ml':{ now: 22.00, was: 26.00 },
+      '500ml':{ now: 20.00, was: 24.00 }
+    };
+
+    // ===== Placeholders SVG (dépendent du thème) =====
+    function svgPlaceholder(text, theme, colorKey){
+      const PALETTE = {
+        light: {
+          'vert-sauge': { bg:'#ccfbf1', fg:'#065f46', label:'Vert sauge' },
+          'noir-mat':   { bg:'#e5e7eb', fg:'#111827', label:'Noir mat' },
+          'blanc-perle':{ bg:'#f9fafb', fg:'#334155', label:'Blanc perle' },
+          canvas:'#ffffff'
+        },
+        dark: {
+          'vert-sauge': { bg:'#0b1412', fg:'#22c55e', label:'Vert sauge' },
+          'noir-mat':   { bg:'#0a0a0a', fg:'#c7f9e1', label:'Noir mat' },
+          'blanc-perle':{ bg:'#0d1513', fg:'#b6ffd3', label:'Blanc perle' },
+          canvas:'#0d1513'
+        }
+      }[theme];
+
+      const pal = PALETTE[colorKey];
+      const svg = `
+        <svg xmlns='http://www.w3.org/2000/svg' width='1200' height='900'>
+          <defs>
+            <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+              <stop offset='0%' stop-color='${pal.bg}' stop-opacity='1'/>
+              <stop offset='100%' stop-color='${PALETTE.canvas}' stop-opacity='1'/>
+            </linearGradient>
+          </defs>
+          <rect width='100%' height='100%' fill='url(#g)'/>
+          <g font-family='Poppins, Arial, sans-serif' text-anchor='middle' fill='${pal.fg}'>
+            <text x='50%' y='45%' font-size='56' font-weight='700'>${text}</text>
+            <text x='50%' y='55%' font-size='24' fill='${pal.fg}' opacity='.6'>Image de démonstration</text>
+          </g>
+          <circle cx='15%' cy='20%' r='60' fill='${pal.fg}' fill-opacity='.08'/>
+          <circle cx='85%' cy='80%' r='90' fill='${pal.fg}' fill-opacity='.10'/>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function buildImages(theme){
+      return {
+        'vert-sauge': [
+          svgPlaceholder('Bouteille Eco — Vert (face)',  theme,'vert-sauge'),
+          svgPlaceholder('Bouteille Eco — Vert (profil)',theme,'vert-sauge'),
+          svgPlaceholder('Bouteille Eco — Vert (détail)',theme,'vert-sauge'),
+          svgPlaceholder('Bouteille Eco — Vert (pack)',  theme,'vert-sauge'),
+        ],
+        'noir-mat': [
+          svgPlaceholder('Bouteille Eco — Noir (face)',  theme,'noir-mat'),
+          svgPlaceholder('Bouteille Eco — Noir (profil)',theme,'noir-mat'),
+          svgPlaceholder('Bouteille Eco — Noir (détail)',theme,'noir-mat'),
+          svgPlaceholder('Bouteille Eco — Noir (pack)',  theme,'noir-mat'),
+        ],
+        'blanc-perle': [
+          svgPlaceholder('Bouteille Eco — Blanc (face)',  theme,'blanc-perle'),
+          svgPlaceholder('Bouteille Eco — Blanc (profil)',theme,'blanc-perle'),
+          svgPlaceholder('Bouteille Eco — Blanc (détail)',theme,'blanc-perle'),
+          svgPlaceholder('Bouteille Eco — Blanc (pack)',  theme,'blanc-perle'),
+        ],
+      };
+    }
+
+    // ===== Utilitaires =====
+    function format(n){ return '$' + n.toFixed(2); }
+    function taxRate(prov){
+      switch(prov){
+        case 'QC': return 0.14975;
+        case 'ON': return 0.13;
+        case 'NB': return 0.15;
+        case 'BC': return 0.12;
+        default:   return 0.15;
+      }
+    }
+    function currentTheme(){ return document.documentElement.getAttribute('data-theme') || 'light'; }
+
+    // ===== Elements =====
+    const root = document.documentElement;
+    const nav = document.getElementById('nav');
+    const themeSelect = document.getElementById('themeSelect');
+
+    const drawer   = document.getElementById('cartDrawer');
+    const openCart = document.getElementById('openCart');
+    const closeCart= document.getElementById('closeCart');
+    const cartCount= document.getElementById('cartCount');
+    const cartItems= document.getElementById('cartItems');
+
+    const priceNowEl = document.getElementById('priceNow');
+    const priceWasEl = document.getElementById('priceWas');
+    const sizeEl     = document.getElementById('size');
+    const colorEl    = document.getElementById('color');
+
+    const thumbsWrap = document.getElementById('thumbs');
+    const mainImgEl  = document.getElementById('mainImgEl');
+    const mainImage  = document.getElementById('mainImage');
+
+    const lightbox   = document.getElementById('lightbox');
+    const lightboxImg= document.getElementById('lightboxImg');
+
+    // ===== Nav + reveal =====
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const onScroll = () => { if (window.scrollY > 4) nav.classList.add('scrolled'); else nav.classList.remove('scrolled'); };
+    onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
+    const io = new IntersectionObserver((entries)=>{ entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }}) }, { threshold:.12 });
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+    // ===== Thème (Auto / Clair / Foncé) =====
+    const osMedia = window.matchMedia('(prefers-color-scheme: dark)');
+    function applyThemeExplicit(mode){
+      // mode: 'light' | 'dark'
+      root.setAttribute('data-theme', mode);
+      buildGallery(); // harmoniser placeholders
+    }
+    function applyThemeFromSetting(setting){
+      // setting: 'auto' | 'light' | 'dark'
+      localStorage.setItem('themeSetting', setting);
+      if(setting === 'auto'){
+        const isDark = osMedia.matches;
+        applyThemeExplicit(isDark ? 'dark' : 'light');
+      }else{
+        applyThemeExplicit(setting);
+      }
+    }
+    function initTheme(){
+      const stored = localStorage.getItem('themeSetting') || 'auto';
+      themeSelect.value = stored;
+      applyThemeFromSetting(stored);
+    }
+    osMedia.addEventListener?.('change', ()=>{  // si mode Auto et l’OS change
+      if((localStorage.getItem('themeSetting') || 'auto') === 'auto'){
+        applyThemeFromSetting('auto');
+      }
+    });
+    themeSelect.addEventListener('change', (e)=> applyThemeFromSetting(e.target.value));
+
+    // ===== Prix dynamique =====
+    let unitPrice = parseFloat(priceNowEl.dataset.price);
+    function updateDisplayedPrice(){
+      const size = sizeEl.value;
+      const cfg = PRICE_MAP[size] || PRICE_MAP['1L'];
+      unitPrice = cfg.now;
+      priceNowEl.dataset.price = unitPrice.toFixed(2);
+      priceNowEl.textContent = format(cfg.now);
+      priceWasEl.textContent = format(cfg.was);
+    }
+    sizeEl.addEventListener('change', updateDisplayedPrice);
+
+    // ===== Galerie =====
+    function buildGallery(){
+      const theme = currentTheme();
+      const IMAGES = buildImages(theme);
+      const color = colorEl.value;
+      const imgs = IMAGES[color] || IMAGES['vert-sauge'];
+
+      thumbsWrap.innerHTML = '';
+      imgs.forEach((src, i) => {
+        const t = document.createElement('button');
+        t.className = 'thumb' + (i===0 ? ' active':'');
+        t.type = 'button';
+        t.setAttribute('aria-label', 'Miniature ' + (i+1));
+        t.innerHTML = `<img src="${src}" alt="Aperçu ${i+1} - ${color}">`;
+        t.addEventListener('click', ()=>{
+          document.querySelectorAll('.thumb').forEach(el=>el.classList.remove('active'));
+          t.classList.add('active');
+          mainImgEl.src = src;
+          mainImgEl.alt = `Bouteille Eco — ${color} (vue ${i+1})`;
+        });
+        thumbsWrap.appendChild(t);
+      });
+      mainImgEl.src = imgs[0];
+      mainImgEl.alt = `Bouteille Eco — ${color} (vue 1)`;
+    }
+    colorEl.addEventListener('change', buildGallery);
+
+    // Lightbox
+    mainImage.addEventListener('click', ()=>{
+      lightboxImg.src = mainImgEl.src;
+      lightboxImg.alt = mainImgEl.alt;
+      if(typeof lightbox.showModal === 'function'){ lightbox.showModal(); }
+      else { lightbox.setAttribute('open',''); }
+    });
+    lightbox.addEventListener('click', ()=>{ lightbox.close(); });
+
+    // ===== Panier =====
+    let cart = [];
+    function renderCart(){
+      const province = document.getElementById('province').value;
+      const coupon = (document.getElementById('coupon').value || '').trim().toUpperCase();
+
+      let subtotal = 0;
+      cart.forEach(it => subtotal += it.price * it.qty);
+
+      let discount = 0;
+      if(coupon === 'ECO10') discount = Math.min(subtotal * 0.10, 1000);
+
+      const taxable = Math.max(subtotal - discount, 0);
+      const tax = taxable * taxRate(province);
+      const total = taxable + tax;
+
+      if(cart.length === 0){
+        cartItems.innerHTML = '<div class="small muted">Votre panier est vide.</div>';
+      }else{
+        cartItems.innerHTML = cart.map((it, idx)=>`
+          <div style="display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line)">
+            <div>
+              <div><strong>${it.name}</strong></div>
+              <div class="small muted">${it.variant}</div>
+              <div class="small">Qté:
+                <input type="number" min="1" value="${it.qty}" style="width:70px; padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:color-mix(in oklab, var(--card) 75%, #fff); color:var(--text)"
+                  onchange="updateQty(${idx}, this.value)">
+              </div>
+            </div>
+            <div style="text-align:right">
+              <div><strong>${format(it.price * it.qty)}</strong></div>
+              <button class="small" style="background:none;border:none;color:#ff8a8a;cursor:pointer" onclick="removeItem(${idx})">Retirer</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('sumSubtotal').textContent = format(subtotal);
+      document.getElementById('sumDiscount').textContent = discount ? '-' + format(discount).slice(1) : '-$0.00';
+      document.getElementById('sumTax').textContent = format(tax);
+      document.getElementById('sumTotal').textContent = format(total);
+
+      const count = cart.reduce((n,it)=>n+it.qty,0);
+      cartCount.textContent = count;
+
+      const body = encodeURIComponent(
+        `Bonjour,\n\nJe souhaite commander :\n` +
+        cart.map(it=>`- ${it.name} (${it.variant}) x${it.qty} : ${format(it.price * it.qty)}`).join('\n') +
+        `\n\nSous-total : ${format(subtotal)}\nRemise : -${format(discount).slice(1)}\nTaxes estimées : ${format(tax)}\nTotal : ${format(total)}\n\nProvince: ${province}\nCode promo: ${coupon || '—'}\n\nMes coordonnées :\nNom:\nAdresse:\nTéléphone:\n\nMerci !`
+      );
+      document.getElementById('checkout').href = `mailto:orders@greenstore.example?subject=Commande%20Bouteille%20Eco&body=${body}`;
+    }
+
+    function addToCart(){
+      const color = document.getElementById('color').value;
+      const size = document.getElementById('size').value;
+      const qty = Math.max(1, parseInt(document.getElementById('qty').value || '1', 10));
+      const price = (PRICE_MAP[size]?.now) ?? unitPrice;
+
+      const name = 'Bouteille Eco';
+      const variant = `${size} · ${color}`;
+
+      const idx = cart.findIndex(it => it.name===name && it.variant===variant && it.price===price);
+      if(idx>=0){ cart[idx].qty += qty; }
+      else{ cart.push({name, variant, qty, price}); }
+
+      openDrawer();
+      renderCart();
+    }
+
+    function removeItem(i){ cart.splice(i,1); renderCart(); }
+    function updateQty(i,val){ const q = Math.max(1, parseInt(val||'1',10)); cart[i].qty = q; renderCart(); }
+
+    function openDrawer(){ drawer.classList.add('open'); }
+    function closeDrawer(){ drawer.classList.remove('open'); }
+
+    // Events
+    document.getElementById('addToCart').addEventListener('click', addToCart);
+    document.getElementById('applyCoupon').addEventListener('click', renderCart);
+    document.getElementById('province').addEventListener('change', renderCart);
+    document.getElementById('coupon').addEventListener('keydown', e=>{ if(e.key==='Enter') renderCart(); });
+    openCart.addEventListener('click', openDrawer);
+    closeCart.addEventListener('click', closeDrawer);
+    sizeEl.addEventListener('change', updateDisplayedPrice);
+    colorEl.addEventListener('change', buildGallery);
+
+    // Init
+    initTheme();
+    updateDisplayedPrice();
+    buildGallery();
+    renderCart();
+  </script>
+</body>
+</html>
